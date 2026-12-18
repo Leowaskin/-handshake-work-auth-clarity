@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Software Engineering Intern | Handshake (Prototype)</title>
+<style>
+  :root{
+    --bg:#fff; --ink:#111; --body:#1c1c1c; --muted:#666;
+    --border:#e5e5e5; --border-strong:#d6d6d6;
+    --primary:#0b201b; --primary-hover:#17352e; --lime:#d7f651;
+    --success-bg:#b9e6a8; --success-chip:#dff3d6; --success-icon:#2e7d32;
+    --unmatched-bg:#efefef; --info-bg:#c9d8f8; --badge:#b3261e;
+    --disabled-bg:#ececec; --disabled-text:#9e9e9e;
+    --warn-bg:#fdeec9; --warn-icon:#8a5a00; --bad-bg:#fbe3e0; --bad-icon:#b3261e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--body)}
+  .proto-label{position:fixed;bottom:14px;right:14px;background:#111;color:#fff;font-size:12px;padding:6px 12px;border-radius:999px;z-index:60}
+  .shell{display:flex;min-height:100vh}
+  /* Left rail */
+  .rail{width:250px;flex:none;border-right:1px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+  @media(max-width:860px){.rail{display:none}}
+  .hlogo{width:34px;height:34px;border-radius:8px;background:var(--lime);color:#111;font-weight:800;font-style:italic;display:flex;align-items:center;justify-content:center;font-size:20px;margin:2px 0 18px 4px}
+  .rail a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:16px}
+  .rail a svg{width:20px;height:20px;flex:none}
+  .rail a.active{background:#efefef;font-weight:600}
+  .rail a:hover{background:#f5f5f5}
+  .rail .divider{border-top:1px solid #e8e8e8;margin:10px 12px}
+  .rail .sub{padding-left:44px;font-size:15px}
+  .rail .spacer{flex:1}
+  .getapp{border:1px solid var(--border-strong);background:#fff;border-radius:8px;height:44px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+  .bluedot{width:7px;height:7px;border-radius:50%;background:#1a4fd6;margin-left:2px}
+  /* Main column */
+  .main{flex:1;min-width:0}
+  .topbar{height:70px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:0 24px}
+  .bell{position:relative;color:var(--ink)}
+  .bell .count{position:absolute;top:-6px;right:-10px;background:var(--badge);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 5px}
+  .avatar{width:36px;height:36px;border-radius:50%;background:#5b4a8a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+  .content{max-width:1024px;margin:0 auto;padding:36px 24px 60px}
+  /* Job header */
+  .company-row{display:flex;gap:16px;align-items:center}
+  .clogo{width:72px;height:72px;border-radius:10px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;color:#fff;flex:none}
+  .company-name{font-size:20px;font-weight:600;color:var(--ink)}
+  .industry{font-size:16px;color:var(--body)}
+  h1{font-size:36px;font-weight:650;letter-spacing:-.02em;line-height:1.15;color:#0f0f0f;margin:22px 0 8px}
+  .meta-line{font-size:15px;color:var(--body)}
+  .actions{display:flex;align-items:center;gap:10px;margin:20px 0 4px;flex-wrap:wrap}
+  .btn{height:48px;border-radius:8px;font-size:16px;font-weight:600;padding:0 24px;cursor:pointer;border:1px solid var(--border-strong);background:#fff;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{background:#f2f2f2}
+  .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary);min-width:110px;justify-content:center}
+  .btn.primary:hover{background:var(--primary-hover)}
+  .btn.primary:disabled{background:var(--disabled-bg);color:var(--disabled-text);border-color:var(--disabled-bg);cursor:not-allowed}
+  .following{font-size:15px;color:var(--ink);display:inline-flex;align-items:center;gap:6px;margin-left:6px}
+  .overflow{border:none;background:none;font-size:20px;cursor:pointer;color:var(--ink);padding:6px}
+  .hairline{border-top:1px solid var(--border);margin:30px 0}
+  h2.section{font-size:23px;font-weight:600;color:var(--ink);margin:0 0 16px}
+  /* At a glance */
+  .glance{display:flex;flex-direction:column;gap:14px}
+  .glance .row{display:flex;align-items:center;gap:12px;font-size:17px}
+  .glance .row svg{width:22px;height:22px;flex:none}
+  .glance .row b{font-weight:600;color:var(--ink)}
+  .glance .row a{color:var(--ink);text-decoration:underline;text-underline-offset:2px;font-weight:600}
+  /* Explainer banner — native Handshake banner pattern */
+  .banner{border-radius:12px;padding:16px 20px;margin:22px 0 6px;display:flex;gap:14px;align-items:flex-start}
+  .banner.ok{background:var(--success-bg)}
+  .banner.warn{background:var(--warn-bg)}
+  .banner.bad{background:var(--bad-bg)}
+  .banner .icon{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;margin-top:1px}
+  .banner.ok .icon{background:#111}
+  .banner.warn .icon{background:var(--warn-icon)}
+  .banner.bad .icon{background:var(--bad-icon)}
+  .banner .verdict{font-size:16px;font-weight:600;color:var(--ink)}
+  .banner p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--body)}
+  .banner ol{margin:8px 0 0 18px;padding:0;font-size:15px;line-height:1.55}
+  .banner .whybtn{margin-top:10px;background:#fff;border:1px solid var(--border-strong);border-radius:8px;height:36px;padding:0 14px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .banner .whybtn:hover{background:#f2f2f2}
+  .whybox{display:none;margin-top:12px;font-size:14.5px;line-height:1.55;color:#333;border-top:1px solid rgba(0,0,0,.12);padding-top:10px}
+  .whybox.open{display:block}
+  .oldwarn{display:none;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:16px 20px;font-size:15px;margin:22px 0 6px}
+  .oldwarn a{color:#9a3412}
+  /* Qualification chips */
+  .match-sentence{font-size:16px;margin:0 0 12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .qchip{display:inline-flex;align-items:center;gap:7px;height:40px;padding:8px 12px;border-radius:9px;font-size:15px}
+  .qchip.yes{background:var(--success-chip)}
+  .qchip.no{background:var(--unmatched-bg)}
+  .qchip .ic{font-weight:800}
+  .qchip.yes .ic{color:var(--success-icon)}
+  .qchip.no .ic{color:#707070}
+  .match-note{font-size:14.5px;color:var(--muted);margin-top:12px}
+  .match-note a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+  .desc{font-size:16px;line-height:1.5}
+  .desc ul{margin:8px 0 8px 20px;padding:0}
+  /* Prototype controls */
+  .controls{border:1px dashed var(--border-strong);border-radius:12px;padding:16px 18px;margin-top:34px}
+  .controls h3{margin:0 0 4px;font-size:14px;color:var(--ink)}
+  .controls p{margin:0 0 12px;font-size:13px;color:var(--muted)}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{border:1px solid var(--border-strong);background:#fff;border-radius:8px;height:40px;padding:0 14px;font-size:14px;cursor:pointer;color:var(--ink)}
+  .seg button.active{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600}
+  .toggle-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--ink)}
+  .switch{position:relative;width:42px;height:24px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .track{position:absolute;inset:0;background:#d1d5db;border-radius:999px;transition:.2s}
+  .track:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .switch input:checked + .track{background:var(--primary)}
+  .switch input:checked + .track:before{transform:translateX(18px)}
+</style>
+</head>
+<body>
+<div class="proto-label">Prototype with made-up data</div>
+<div class="shell">
+  <nav class="rail" aria-label="Primary">
+    <div class="hlogo">H</div>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</a>
+    <a href="#" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>Jobs</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Career center</a>
+    <div class="divider"></div>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Inbox</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Events</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.7c2.8.3 5 2 5 4.8"/></svg>People</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 21v-4h6v4M8 7h2M8 11h2M14 7h2M14 11h2"/></svg>Employers</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Feed</a>
+    <div class="divider"></div>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg>AI Skills Studio<span class="bluedot"></span></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg>Showcase</a>
+    <div class="spacer"></div>
+    <button class="getapp">Get the app</button>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="bell"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 10-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2 2 0 004 0"/></svg><span class="count">3</span></span>
+      <span class="avatar" title="Maya Chen (made-up student)">MC</span>
+    </div>
+
+    <div class="content">
+      <div class="company-row">
+        <div class="clogo" id="clogo" style="background:#2563eb">N</div>
+        <div>
+          <div class="company-name" id="job-company">Northwind Labs</div>
+          <div class="industry" id="job-industry">Internet &amp; Software</div>
+        </div>
+      </div>
+
+      <h1 id="job-title">Software Engineering Intern</h1>
+      <div class="meta-line" id="meta-line">Posted 2 days ago • Apply by March 15, 2027 at 8:59 PM</div>
+
+      <div class="banner ok" id="banner">
+        <div class="icon" id="banner-icon">✓</div>
+        <div>
+          <div class="verdict" id="verdict"></div>
+          <p id="verdict-sub"></p>
+          <ol id="steps"></ol>
+          <button class="whybtn" id="why-btn">Why am I seeing this?</button>
+          <div class="whybox" id="whybox"></div>
+        </div>
+      </div>
+      <div class="oldwarn" id="old-warn">⚠️ Your work authorization does not match what is requested for this job. If this information is incorrect, please <a href="#">update it here</a>.</div>
+
+      <div class="actions">
+        <button class="btn">Save</button>
+        <button class="btn">Share ▾</button>
+        <button class="btn primary" id="apply-btn">Apply</button>
+        <span class="following"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c0-3.5 3-5.5 6.5-5.5 1.2 0 2.4.25 3.4.7"/><path d="M15.5 17.5l2 2 4-4.5"/></svg>Following this employer</span>
+        <button class="overflow" aria-label="More">…</button>
+      </div>
+
+      <div class="hairline"></div>
+      <h2 class="section">At a glance</h2>
+      <div class="glance" id="glance"></div>
+
+      <div class="hairline"></div>
+      <h2 class="section">Job description</h2>
+      <div class="desc">
+        <p id="job-desc"></p>
+        <p><b>What you'll do</b></p>
+        <ul>
+          <li>Build and ship features with a mentor engineer</li>
+          <li>Write tests and join code reviews</li>
+          <li>Present your project at the end of the term</li>
+        </ul>
+      </div>
+
+      <div class="hairline"></div>
+      <h2 class="section">What they're looking for</h2>
+      <p class="match-sentence" id="match-sentence"></p>
+      <div class="chips" id="chips"></div>
+      <p class="match-note">Matching is based on your profile. <a href="#">Update profile.</a></p>
+
+      <div class="controls">
+        <h3>Prototype controls (not part of Handshake)</h3>
+        <p>Maya Chen is a made-up F-1 student. Switch scenarios to see how the eligibility explainer responds; flip the toggle to compare with today's warning.</p>
+        <div class="seg" id="seg">
+          <button data-s="oncampus" class="active">On-campus job at her school</button>
+          <button data-s="offcampus">Off-campus internship (CPT)</button>
+          <button data-s="citizen">Posting requires U.S. citizenship</button>
+        </div>
+        <div class="toggle-row">
+          <label class="switch"><input type="checkbox" id="old-toggle"><span class="track"></span></label>
+          <span>Show today's Handshake warning instead (before)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const ICONS = {
+  pay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  brief: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>'
+};
+const SCENARIOS = {
+  oncampus: {
+    company: "State University", industry: "Higher Education", logo: "S", logoBg: "#0b6e4f",
+    title: "Student Assistant — Campus IT Help Desk",
+    meta: "Posted 5 hours ago • Apply by February 1, 2027 at 8:59 PM",
+    glance: [
+      ["pay", "<a href='#'>$19/hr</a>"],
+      ["pin", "<a href='#'>On campus</a> • <a href='#'>San Jose, CA</a>"],
+      ["brief", "<b>Part-time</b> • 15 hrs/week"],
+      ["cal", "<b>January 27, 2027 – May 14, 2027</b>"],
+      ["shield", "<b>US work authorization not required</b>"]
+    ],
+    desc: "Help students and staff with everyday tech questions at the campus IT help desk. Training provided; no prior help-desk experience required.",
+    cls: "ok", icon: "✓",
+    verdict: "You're eligible — no extra authorization needed",
+    sub: "As an F-1 student, on-campus employment at your own school is authorized as part of your student status (up to 20 hours/week while school is in session). No CPT, sponsorship, or extra paperwork is required to apply.",
+    steps: ["Apply with your resume", "If hired, your school's international office helps with the SSN step"],
+    why: "Handshake compared this posting's requirements with your profile. This job is on your own campus, so your F-1 status already covers it. The old warning appeared because your profile says you may need sponsorship in the future — that answer is about off-campus jobs, and it doesn't block on-campus work.",
+    match: "You match all qualifications.",
+    chips: [["yes","Bachelors"],["yes","Currently enrolled"],["yes","Work authorization for this role"]],
+    applyEnabled: true
+  },
+  offcampus: {
+    company: "Northwind Labs", industry: "Internet & Software", logo: "N", logoBg: "#2563eb",
+    title: "Software Engineering Intern",
+    meta: "Posted 2 days ago • Apply by March 15, 2027 at 8:59 PM",
+    glance: [
+      ["pay", "<a href='#'>$45/hr</a>"],
+      ["pin", "<a href='#'>Onsite</a> • <a href='#'>San Francisco, CA</a>"],
+      ["brief", "<b>Internship</b> • Full-time"],
+      ["cal", "<b>June 7, 2027 – August 20, 2027</b>"],
+      ["shield", "<b>US work authorization required</b>"]
+    ],
+    desc: "Join Northwind Labs' platform team for the summer. You'll own a scoped project, pair with a mentor, and ship to real users.",
+    cls: "warn", icon: "◐",
+    verdict: "You can apply — this role needs CPT before you start",
+    sub: "This is an off-campus internship. F-1 students can work off campus with Curricular Practical Training (CPT) authorized by their school. You can apply now; authorization is arranged after an offer, before your start date.",
+    steps: ["Apply now — no authorization needed to apply", "After an offer: enroll in your school's internship/CPT course", "Your international office updates your I-20", "Start work only after the updated I-20 is issued"],
+    why: "Handshake compared this posting's requirements with your profile. The posting is off campus, so it needs CPT — a routine school authorization tied to an internship course. The old warning didn't distinguish \"needs a routine authorization later\" from \"not eligible,\" which made eligible roles look closed.",
+    match: "You match all qualifications.",
+    chips: [["yes","Bachelors"],["yes","Graduates by May 2028"],["yes","Eligible via CPT"]],
+    applyEnabled: true
+  },
+  citizen: {
+    company: "Apex Systems Group", industry: "Defense & Aerospace", logo: "A", logoBg: "#374151",
+    title: "Engineering Intern — Defense Programs",
+    meta: "Posted 1 day ago • Apply by February 20, 2027 at 8:59 PM",
+    glance: [
+      ["pay", "<a href='#'>$40/hr</a>"],
+      ["pin", "<a href='#'>Onsite</a> • <a href='#'>Austin, TX</a>"],
+      ["brief", "<b>Internship</b> • Full-time"],
+      ["cal", "<b>June 1, 2027 – August 13, 2027</b>"],
+      ["shield", "<b>US citizenship required</b>"]
+    ],
+    desc: "Support engineering work on U.S. defense programs. This role involves export-controlled technology.",
+    cls: "bad", icon: "✕",
+    verdict: "This posting requires U.S. citizenship",
+    sub: "The employer states this role is limited to U.S. citizens (export-control requirements). F-1 students can't be considered for this one — but most internships don't have this restriction, and we'll flag the ones that do before you spend time applying.",
+    steps: ["No action needed — we'll keep this out of your matches", "Want fewer dead ends? Turn on \"Hide citizenship-restricted roles\" in job preferences"],
+    why: "Handshake read the posting's citizenship requirement and compared it with your F-1 status. Unlike the CPT case, there's no authorization path for this restriction, so we say so plainly instead of showing a generic mismatch warning.",
+    match: "You match some qualifications.",
+    chips: [["yes","Bachelors"],["no","U.S. citizen"]],
+    applyEnabled: false
+  }
+};
+const $ = id => document.getElementById(id);
+function render(key){
+  const s = SCENARIOS[key];
+  $("job-company").textContent = s.company;
+  $("job-industry").textContent = s.industry;
+  const lg = $("clogo"); lg.textContent = s.logo; lg.style.background = s.logoBg;
+  $("job-title").textContent = s.title;
+  $("meta-line").textContent = s.meta;
+  $("job-desc").textContent = s.desc;
+  $("glance").innerHTML = s.glance.map(([i,v]) => `<div class="row">${ICONS[i]}<span>${v}</span></div>`).join("");
+  const b = $("banner"); b.className = "banner " + s.cls;
+  $("banner-icon").textContent = s.icon;
+  $("verdict").textContent = s.verdict;
+  $("verdict-sub").textContent = s.sub;
+  $("steps").innerHTML = s.steps.map(x => `<li>${x}</li>`).join("");
+  $("whybox").textContent = s.why;
+  $("whybox").classList.remove("open");
+  $("match-sentence").textContent = s.match;
+  $("chips").innerHTML = s.chips.map(([k,t]) => `<span class="qchip ${k}"><span class="ic">${k==="yes"?"✓":"⊘"}</span>${t}</span>`).join("");
+  const ab = $("apply-btn");
+  ab.disabled = !s.applyEnabled;
+  ab.textContent = s.applyEnabled ? "Apply" : "Not eligible";
+  document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("active", x.dataset.s === key));
+}
+document.querySelectorAll("#seg button").forEach(b => b.addEventListener("click", () => render(b.dataset.s)));
+$("why-btn").addEventListener("click", () => $("whybox").classList.toggle("open"));
+$("old-toggle").addEventListener("change", e => {
+  const old = e.target.checked;
+  $("old-warn").style.display = old ? "block" : "none";
+  $("banner").style.display = old ? "none" : "flex";
+});
+$("apply-btn").addEventListener("click", () => { $("apply-btn").textContent = "Applied ✓"; $("apply-btn").disabled = true; });
+render("oncampus");
+</script>
+</body>
+</html>
