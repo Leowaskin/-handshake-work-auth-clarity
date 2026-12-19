@@ -193,8 +193,8 @@
         <h3>Prototype controls (not part of Handshake)</h3>
         <p>Maya Chen is a made-up F-1 student. Switch scenarios to see how the eligibility explainer responds; flip the toggle to compare with today's warning.</p>
         <div class="seg" id="seg">
-          <button data-s="oncampus" class="active">On-campus job at her school</button>
-          <button data-s="offcampus">Off-campus internship (CPT)</button>
+          <button data-s="oncampus">On-campus job at her school</button>
+          <button data-s="offcampus" class="active">Off-campus internship (CPT)</button>
           <button data-s="citizen">Posting requires U.S. citizenship</button>
         </div>
         <div class="toggle-row">
@@ -285,6 +285,7 @@ function render(key){
   $("job-industry").textContent = s.industry;
   const lg = $("clogo"); lg.textContent = s.logo; lg.style.background = s.logoBg;
   $("job-title").textContent = s.title;
+  document.title = s.title + " | Handshake (Prototype)";
   $("meta-line").textContent = s.meta;
   $("job-desc").textContent = s.desc;
   $("glance").innerHTML = s.glance.map(([i,v]) => `<div class="row">${ICONS[i]}<span>${v}</span></div>`).join("");
@@ -310,7 +311,7 @@ $("old-toggle").addEventListener("change", e => {
   $("banner").style.display = old ? "none" : "flex";
 });
 $("apply-btn").addEventListener("click", () => { $("apply-btn").textContent = "Applied ✓"; $("apply-btn").disabled = true; });
-render("oncampus");
+render("offcampus");
 </script>
 </body>
 </html>
